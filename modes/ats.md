@@ -1,6 +1,6 @@
 # Mode: ats -- ATS-Friendliness Check
 
-If the profile sets `cv.master_tex`, use [the configured master workflow](master-cv.md) for this CV.
+Audit the supplied CV as rendered. If a fix requires regenerating a CV with `cv.master_tex` configured, use [the master workflow](master-cv.md).
 
 
 ## Purpose

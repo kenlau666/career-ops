@@ -27,6 +27,7 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 | `pdf.md` | `pdf` | ATS-optimized PDF generation |
 | `ats.md` | `ats` | ATS-friendliness check of a generated CV (parseability score + issues) |
 | `latex.md` | `latex` | LaTeX/Overleaf CV export |
+| `master-cv.md` | Configured visual master | Render tailored prose and marked skill suggestions in a user-owned LaTeX master |
 | `latex-tex.md` | `latex-tex` | Tailor your own hand-maintained `.tex` CV in place (opt-in) |
 | `text.md` | `text` | Tailored markdown CV (no PDF) |
 | `cover.md` | `cover` | Cover letter generator |

@@ -103,7 +103,13 @@ function pageGeometry(path) {
   return pages + ' / ' + box.trim();
 }
 
+const usage = 'Usage: node scripts/master-cv.mjs --slots | <edits.json> <filename.pdf>';
+
 async function main(args) {
+  if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
+    console.log(usage);
+    return;
+  }
   const root = getCareerOpsRoot();
   const cv = loadYaml(await readFile(getProfilePath(), 'utf8'))?.cv;
   if (!cv?.master_tex || !cv?.master_pdf) throw new Error('Set cv.master_tex and cv.master_pdf relative to the data root.');
@@ -115,7 +121,7 @@ async function main(args) {
   }
   const [editsPath, name] = args;
   if (args.length !== 2 || basename(name) !== name || !/^[\w-][\w.-]*\.pdf$/i.test(name)) {
-    throw new Error('Usage: node scripts/master-cv.mjs --slots | <edits.json> <filename.pdf>');
+    throw new Error(usage);
   }
   const edits = JSON.parse(await readFile(editsPath, 'utf8'));
   const evidence = await readFile(join(root, 'cv.md'), 'utf8');
