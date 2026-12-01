@@ -27,6 +27,9 @@ try {
   assert.equal(review.draft, master.replace('Go, Rust', String.raw`Go, Rust \mbox{\textbf{[INVENTED]}} Flink \& SQL`));
   assert.throws(() => prepareDraft(master, [{ ...edit, invented: 'five years in Flink' }]), /durations/);
   assert.throws(() => prepareDraft(master, [{ ...edit, text: '3+ yrs in ETL', source: 'R1' }]), /durations/);
+  const supported = 'Benchmarked a full year of synthetic data.';
+  const supportedDraft = prepareDraft(master, [{ ...skill, text: supported, source: 'Project record' }], '- ' + supported);
+  assert.ok(supportedDraft.draft.includes(supported));
   assert.throws(() => prepareDraft(master, [{ ...edit, original: 'outdated' }]), /stale/);
   assert.throws(() => prepareDraft(master, [{ ...edit, id: 'date' }]), /Unknown/);
   assert.throws(() => prepareDraft(master, [{ ...skill, text: 'SQL' }]), /Cite/);

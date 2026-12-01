@@ -46,13 +46,17 @@ function formatted(text) {
 
 // Keep duration and date assertions in the fixed master. The agent also checks
 // meaning against the career timeline; a vocabulary check cannot prove tenure.
-const timeClaim = /\b(?:years?|yrs?|months?|mos|decades?|tenure|since|YOE|multi[- ]year|longstanding|long[- ]standing|veteran)\b|\b(?:19|20)\d{2}\b|\b\d+(?:\.\d+)?\+?\s*(?:y|yr|yrs|yoe)\b/i;
+const timeClaim = /\b(?:years?|yrs?|months?|mos?|weeks?|wks?|days?|decades?|tenure|since|YOE|multi[- ]year|longstanding|long[- ]standing|veteran)\b|\b(?:19|20)\d{2}\b|\b\d+(?:\.\d+)?\+?\s*(?:y|yrs?|yoe|mos?|wks?)\b/i;
 
-export function prepareDraft(tex, edits) {
+export function prepareDraft(tex, edits, cvEvidence = '') {
   if (!Array.isArray(edits)) throw new Error('Expected an array of edits.');
   const slots = masterSlots(tex);
+  const evidenceSentences = new Set(cvEvidence.replaceAll('**', '').split(/\n|(?<=[.!?])\s+/)
+    .map(sentence => sentence.replace(/^\s*[-*]\s+/, '').trim()));
   const byId = new Map(slots.map(s => [s.id, s]));
-  const sourced = [], marked = [], invented = [];
+  const sourced = [];
+  const marked = [];
+  const invented = [];
   for (const edit of edits) {
     const slot = byId.get(edit?.id);
     if (!slot || slot.text !== edit.original) throw new Error('Unknown or stale slot. Read --slots again.');
@@ -60,11 +64,20 @@ export function prepareDraft(tex, edits) {
     let body = slot.text;
     if (edit.text !== undefined) {
       if (typeof edit.source !== 'string' || !edit.source.trim()) throw new Error('Cite the career evidence for ' + slot.id);
-      body = formatted(checkProse(edit.text));
+      const text = checkProse(edit.text);
+      // Preserve an evidenced date or duration statement verbatim, including
+      // its subject (a role, or e.g. the length of a simulated dataset).
+      for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+        if (timeClaim.test(sentence) && !evidenceSentences.has(sentence.replaceAll('**', ''))) {
+          throw new Error('Dates and durations in replacement prose need the exact statement from cv.md.');
+        }
+      }
+      body = formatted(text);
       sourced.push({ id: slot.id, text: body });
     }
     if (edit.invented !== undefined) {
       const words = checkProse(edit.invented);
+      if (timeClaim.test(words)) throw new Error('Invented suggestions cannot include dates or experience durations.');
       body += ' \\mbox{\\textbf{[INVENTED]}} ' + formatted(words);
       invented.push({ id: slot.id, claim: words });
     }
@@ -79,7 +92,6 @@ export function prepareDraft(tex, edits) {
 
 function checkProse(text) {
   if (typeof text !== 'string' || !text.trim() || /[\r\n]/.test(text)) throw new Error('Expected one line of prose.');
-  if (timeClaim.test(text)) throw new Error('Keep dates and experience durations in the sourced master. Use a non-tenure description.');
   return text.trim();
 }
 
@@ -105,14 +117,17 @@ async function main(args) {
   if (args.length !== 2 || basename(name) !== name || !/^[\w-][\w.-]*\.pdf$/i.test(name)) {
     throw new Error('Usage: node scripts/master-cv.mjs --slots | <edits.json> <filename.pdf>');
   }
-  const { facts, draft, invented } = prepareDraft(tex, JSON.parse(await readFile(editsPath, 'utf8')));
+  const edits = JSON.parse(await readFile(editsPath, 'utf8'));
+  const evidence = await readFile(join(root, 'cv.md'), 'utf8');
+  const { facts, draft, invented } = prepareDraft(tex, edits, evidence);
   const gate = await runLatexFactGate(facts, { root, extraSources: [master] });
   if (!['pass', 'warn'].includes(gate.verdict)) throw new Error('Fact check: ' + JSON.stringify(gate));
   const output = join(root, 'output');
   await mkdir(output, { recursive: true });
   const work = await mkdtemp(join(output, '.master-'));
   try {
-    const src = join(work, 'draft.tex'), pdf = join(work, 'draft.pdf');
+    const src = join(work, 'draft.tex');
+    const pdf = join(work, 'draft.pdf');
     await writeFile(src, draft);
     const result = await compileLatexFile(src, draft, pdf, true);
     if (!result.compiled) throw new Error(result.compileError || result.postCompileError || result.issues.join(', '));
