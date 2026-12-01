@@ -1,5 +1,8 @@
 # Mode: latex — LaTeX/Overleaf CV Export
 
+If the profile sets `cv.master_tex`, use [the configured master workflow](master-cv.md) for this CV.
+
+
 Export a tailored, ATS-optimized CV as a `.tex` file and compile it to PDF via `tectonic` or `pdflatex`.
 
 ## Pipeline

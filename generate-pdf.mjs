@@ -2685,6 +2685,10 @@ async function renderInPage(browser, html, outputPath, opts = {}) {
   if (!artifactKind) {
     throw new Error(`Invalid artifact kind "${opts.kind}". Use: ${ARTIFACT_KINDS.join(', ')}`);
   }
+  const profilePath = workspaceProfilePath(opts.workspaceRoot);
+  if (artifactKind === 'cv' && existsSync(profilePath) && loadYaml(readFileSync(profilePath, 'utf8'))?.cv?.master_tex) {
+    throw new Error('This profile uses a master CV. Render its edits with node scripts/master-cv.mjs (modes/master-cv.md).');
+  }
   // The page budget is checked here for the same reason. The CLI, the batch
   // loop and the profile reader validate it, but a direct caller does not, and
   // an unusable value would skip the strict-overflow branch below, replace the

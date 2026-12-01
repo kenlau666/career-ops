@@ -1,5 +1,8 @@
 # Mode: ats -- ATS-Friendliness Check
 
+If the profile sets `cv.master_tex`, use [the configured master workflow](master-cv.md) for this CV.
+
+
 ## Purpose
 
 career-ops already *generates* ATS-optimized CVs (see `modes/pdf.md`) and guards *what* they claim (`verify-cv-facts.mjs`). This mode answers the other half of the question users keep asking: **"is my CV actually ATS-friendly?"** — i.e. will an Applicant Tracking System's parser read it correctly at all.

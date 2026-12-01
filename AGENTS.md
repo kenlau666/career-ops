@@ -37,7 +37,9 @@ Everything else is **out of scope for content generation**: auto-memory (see bel
 
 **One narrow exception: `intake`.** Only the `intake` mode may read documents the user drops in `documents/`, and only to propose **source-annotated** additions to the in-scope files above. A proposal restates what the document says, and nothing is written without the user's explicit confirmation. Generated content never draws on `documents/` itself: a confirmed claim is in scope because it now lives in `config/profile.yml` / `cv.md` / `modes/_profile.md`.
 
-**Rule from the original design:** *"Keywords get reformulated, never fabricated."* Reorder, reframe and emphasise, but never invent. If no in-scope file backs a claim, ask the user; if they don't add it, the output goes without it.
+**Configured master CV workflow (fork).** When the user profile sets `cv.master_tex`, follow `modes/master-cv.md` for every tailored CV, including CVs requested by another mode. For that workflow, the local career records explicitly named by the user in their custom rules are authorized evidence and maintenance targets. The user may opt into visibly marked invented skill suggestions in CV drafts. These two exceptions take precedence over conflicting source, keyword and render defaults below and in the modes. Dates and durations of experience always require evidence.
+
+**Default rule:** *"Keywords get reformulated, never fabricated."* Reorder, reframe and emphasise, but never invent. If no in-scope file backs a claim, ask the user; if they don't add it, the output goes without it.
 
 **Authorship claims are non-negotiable.** Never claim the user authored a project, repo, library, tool, framework, or open-source artefact unless `cv.md` or `article-digest.md` attributes it to them. The usual fabrication is tool-of-trade conflation: the user uses X, so the output says the user built X.
 

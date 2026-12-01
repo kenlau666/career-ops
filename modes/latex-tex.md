@@ -1,5 +1,8 @@
 # Mode: latex-tex — Tailor a user-owned LaTeX CV in place
 
+If the profile sets `cv.master_tex`, use [the configured master workflow](master-cv.md) for this CV.
+
+
 Opt-in mode for candidates who already maintain a hand-tuned `.tex` CV. **Does not change the global source of truth** — `cv.md` remains the default for evaluations, apply mode, and auto-pipeline. Invoke explicitly via `/career-ops latex-tex`.
 
 ## When to use
